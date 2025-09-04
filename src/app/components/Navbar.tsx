@@ -2,19 +2,34 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Moon, Sun } from "lucide-react";
+import { Moon, Sun, Menu, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import ThemeToggle from "./ThemeToggle";
 
 export default function Navbar() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  // Ensure component is mounted before rendering theme-dependent UI
   useEffect(() => setMounted(true), []);
 
+  const navItems = [
+    { label: "Home", href: "/" },
+    { label: "Team", href: "/team" },
+    { label: "Services", href: "/services" },
+    { label: "Contact", href: "/contact" },
+  ];
+
   return (
-    <nav className="fixed top-0 w-full z-50 backdrop-blur-md bg-white/70 dark:bg-black/70 border-b border-gray-200 dark:border-gray-800">
+    <nav
+      className="
+        fixed top-0 w-full z-50 backdrop-blur-md 
+        bg-white/80 text-gray-900 
+        dark:bg-gray-900/80 dark:text-gray-100 
+        border-b border-gray-200 dark:border-gray-800
+      "
+    >
       <div className="max-w-6xl mx-auto flex items-center justify-between px-6 py-4">
         {/* Logo */}
         <Link href="/" className="text-2xl font-bold">
@@ -23,35 +38,60 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Nav Links */}
-        <div className="flex space-x-8">
-          {["Home", "Team", "Services", "Contact"].map((item, idx) => (
+        {/* Desktop Nav */}
+        <div className="hidden md:flex items-center gap-6">
+          {navItems.map(({ label, href }) => (
             <motion.div
-              key={idx}
+              key={href}
               whileHover={{ scale: 1.1 }}
               transition={{ type: "spring", stiffness: 300 }}
             >
               <Link
-                href={`/${item.toLowerCase()}`}
-                className="relative text-gray-700 dark:text-gray-300 hover:text-purple-500"
+                href={href}
+                className="relative hover:text-purple-500 transition-colors"
               >
-                {item}
-                <span className="absolute left-0 -bottom-1 w-0 h-0.5 bg-purple-500 transition-all duration-300 hover:w-full"></span>
+                {label}
+                <span className="absolute left-0 -bottom-1 w-0 h-0.5 bg-purple-500 transition-all duration-300 hover:w-full" />
               </Link>
             </motion.div>
           ))}
+
+          {mounted && <ThemeToggle />}
         </div>
 
-        {/* Dark Mode Toggle */}
-        {mounted && (
-          <button
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="p-2 rounded-full bg-gray-200 dark:bg-gray-700 hover:scale-110 transition"
-          >
-            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+        {/* Mobile Hamburger + Dark Mode */}
+        <div className="md:hidden flex items-center gap-4">
+          {mounted && <ThemeToggle />}
+          <button onClick={() => setMenuOpen(!menuOpen)} className="p-2">
+            {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
-        )}
+        </div>
       </div>
+
+      {/* Mobile Menu */}
+      {menuOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          className="md:hidden flex flex-col space-y-4 px-6 py-4 
+                     bg-white/90 text-gray-900
+                     dark:bg-gray-900/90 dark:text-gray-100
+                     border-t border-gray-200 dark:border-gray-800 
+                     backdrop-blur-lg"
+        >
+          {navItems.map(({ label, href }, idx) => (
+            <Link
+              key={idx}
+              href={href}
+              onClick={() => setMenuOpen(false)}
+              className="text-lg font-medium hover:text-purple-500 transition"
+            >
+              {label}
+            </Link>
+          ))}
+        </motion.div>
+      )}
     </nav>
   );
 }
